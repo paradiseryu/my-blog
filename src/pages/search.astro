@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="검색">
+  <section class="list-head">
+    <h1>검색</h1>
+    <p class="muted">질병명, 보장 이름, 청구 상황으로 찾아보세요.</p>
+  </section>
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <div id="search"></div>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!window.PagefindUI) {
+        document.getElementById('search').innerHTML =
+          '<p class="muted">검색 색인은 빌드(npm run build) 후에 만들어집니다.</p>';
+        return;
+      }
+      new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        translations: { placeholder: '검색어를 입력하세요', zero_results: '"[SEARCH_TERM]" 검색 결과가 없습니다' },
+      });
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) {
+        const input = document.querySelector('#search input');
+        if (input) { input.value = q; input.dispatchEvent(new Event('input')); }
+      }
+    });
+  </script>
+</Base>

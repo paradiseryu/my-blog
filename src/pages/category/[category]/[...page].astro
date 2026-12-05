@@ -1,0 +1,34 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getPosts, groupByCategory } from '../../../lib/posts';
+import { POSTS_PER_PAGE, categorySlug } from '../../../consts';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const groups = groupByCategory(await getPosts());
+  return [...groups].flatMap(([name, posts]) =>
+    paginate(posts, {
+      pageSize: POSTS_PER_PAGE,
+      params: { category: categorySlug(name) },
+      props: { name },
+    }),
+  );
+}) satisfies GetStaticPaths;
+
+const { page, name } = Astro.props;
+const base = `/category/${Astro.params.category}/`;
+---
+
+<Base title={name} description={`${name} 카테고리의 글 ${page.total}편`}>
+  <section class="list-head">
+    <p class="eyebrow">카테고리</p>
+    <h1>{name}</h1>
+    <p class="muted">글 {page.total.toLocaleString()}편</p>
+  </section>
+  <div class="grid">
+    {page.data.map((post) => <PostCard post={post} />)}
+  </div>
+  <Pagination page={page} base={base} />
+</Base>

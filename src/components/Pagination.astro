@@ -1,0 +1,29 @@
+---
+interface Props {
+  page: { currentPage: number; lastPage: number; url: { prev?: string; next?: string } };
+  base: string; // 예: "/" 또는 "/category/claim-cases/"
+}
+const { page, base } = Astro.props;
+const href = (n: number) => (n === 1 ? base : `${base}${n}/`);
+const start = Math.max(1, page.currentPage - 2);
+const end = Math.min(page.lastPage, start + 4);
+const nums = Array.from({ length: end - start + 1 }, (_, i) => start + i);
+---
+
+{
+  page.lastPage > 1 && (
+    <nav class="pager" aria-label="페이지">
+      {page.url.prev ? <a href={page.url.prev}>← 이전</a> : <span class="off">← 이전</span>}
+      {nums.map((n) =>
+        n === page.currentPage ? (
+          <span class="cur" aria-current="page">
+            {n}
+          </span>
+        ) : (
+          <a href={href(n)}>{n}</a>
+        ),
+      )}
+      {page.url.next ? <a href={page.url.next}>다음 →</a> : <span class="off">다음 →</span>}
+    </nav>
+  )
+}

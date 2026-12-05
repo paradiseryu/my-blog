@@ -1,0 +1,30 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, categorySlug } from '../consts';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { title, date, category, description, thumbnail } = post.data;
+---
+
+<article class="card">
+  <a href={`/posts/${post.id}/`} class="card-link">
+    {
+      thumbnail && (
+        <div class="card-thumb">
+          <img src={thumbnail} alt="" loading="lazy" decoding="async" width="600" height="600" />
+        </div>
+      )
+    }
+    <div class="card-body">
+      <h2 class="card-title">{title}</h2>
+      <p class="card-desc">{description}</p>
+    </div>
+  </a>
+  <div class="card-meta">
+    <a href={`/category/${categorySlug(category)}/`} class="chip">{category}</a>
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+  </div>
+</article>

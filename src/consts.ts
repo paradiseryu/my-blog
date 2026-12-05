@@ -1,0 +1,25 @@
+// 사이트 기본 정보: 여기만 바꾸면 전체에 반영됩니다.
+export const SITE_TITLE = '내 보험에 이런게?';
+export const SITE_DESCRIPTION =
+  '실손·질병·상해 보험, 내 증권에 숨어 있는 보장과 실제 청구 사례를 쉽게 풀어 드립니다.';
+export const POSTS_PER_PAGE = 20;
+
+// 카테고리 이름 → 주소(영문 슬러그). 새 카테고리를 만들면 여기에 한 줄 추가하세요.
+export const CATEGORY_SLUGS: Record<string, string> = {
+  '내 보험에 이런게?': 'insurance-tips',
+  '실제 청구 사례': 'claim-cases',
+  미분류: 'etc',
+};
+
+export function categorySlug(name: string): string {
+  return CATEGORY_SLUGS[name] ?? encodeURIComponent(name.replace(/\s+/g, '-'));
+}
+
+export function formatDate(d: Date): string {
+  return d.toLocaleDateString('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
