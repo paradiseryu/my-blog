@@ -5,7 +5,7 @@ export const SITE_DESCRIPTION =
 export const POSTS_PER_PAGE = 20;
 
 // 검색엔진 소유 확인 코드 (HTML 태그 방식의 content="..." 값만 넣으세요)
-export const GOOGLE_SITE_VERIFICATION = '';
+export const GOOGLE_SITE_VERIFICATION = 'b0A43nXOG_TnjKdsc-dMiWKalLgqFHUUjKayswIEF38';
 export const NAVER_SITE_VERIFICATION = '';
 
 // 카테고리 이름 → 주소(영문 슬러그). 새 카테고리를 만들면 여기에 한 줄 추가하세요.
