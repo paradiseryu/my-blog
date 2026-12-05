@@ -56,17 +56,27 @@ const date = a.date ?? nowKst();
 if (Number.isNaN(Date.parse(date))) fail(`--date 형식이 잘못됐습니다: ${date}`);
 
 const title = a.title.trim();
-const tags = [...new Set(a.tags.split(/[,\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean))];
+const splitTags = (s) => s.split(/[,\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
+let tagList = splitTags(a.tags);
 
 // 본문 정리
-const raw = await fs.readFile(a.body, 'utf8');
+const raw = (await fs.readFile(a.body, 'utf8')).replace(/^﻿/, '');
 const $ = cheerio.load(`<div id="__root">${raw}</div>`, null, false);
 const $root = $('#__root');
 $root.find('script, style, iframe').remove();
-// "#태그 #태그" 줄 제거(머리말 tags로 옮김)
+// "#태그 #태그" 줄 제거(머리말 tags로 옮김). --tags가 없으면 이 줄에서 태그를 가져온다.
 $root.find('p').each((_, el) => {
   const t = $(el).text().trim();
-  if (/^(#\S+\s*){3,}$/.test(t)) $(el).remove();
+  if (/^(#\S+\s*){3,}$/.test(t)) {
+    if (tagList.length === 0) tagList = splitTags(t);
+    $(el).remove();
+  }
+});
+const tags = [...new Set(tagList)];
+// 옛 티스토리 글 링크 → 새 블로그 주소 (글 번호가 같음)
+$root.find('a[href]').each((_, el) => {
+  const m = ($(el).attr('href') || '').match(/^https?:\/\/mynews65103\.tistory\.com\/(\d+)\/?$/);
+  if (m) $(el).attr('href', `/posts/${m[1]}/`);
 });
 // 최상위 h1은 제목과 겹치므로 제거
 $root.children('h1').remove();
