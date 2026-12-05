@@ -6,6 +6,7 @@ import {
   GOOGLE_SITE_VERIFICATION,
   NAVER_SITE_VERIFICATION,
 } from '../consts';
+import SideBanners from '../components/SideBanners.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -61,9 +62,17 @@ const nav = Object.entries(CATEGORY_SLUGS).filter(([name]) => name !== '미분�
         </nav>
       </div>
     </header>
-    <main class="wrap">
-      <slot />
-    </main>
+    <div class="layout">
+      <aside class="side side-left">
+        <div class="side-sticky"><SideBanners side="left" /></div>
+      </aside>
+      <main class="wrap">
+        <slot />
+      </main>
+      <aside class="side side-right">
+        <div class="side-sticky"><SideBanners side="right" /></div>
+      </aside>
+    </div>
     <footer class="site-footer">
       <div class="wrap">
         <p>
