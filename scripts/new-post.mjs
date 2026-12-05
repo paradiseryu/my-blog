@@ -6,7 +6,8 @@
 //
 // - 글 번호는 기존 숫자 번호 중 가장 큰 값 + 1 (티스토리 번호를 이어감 → 주소 /posts/<번호>/)
 // - 본문 맨 위에 카드 이미지를 넣는다. 본문 HTML에 이미 <img>/<figure>가 있으면 넣지 않는다.
-// - 본문 안의 "#태그 #태그" 줄은 빼고, 태그는 --tags 로 받은 값을 머리말(tags)에 넣는다.
+// - 본문은 scripts/lib/format.mjs로 정리한다(문단 나누기·강조 통일). "본 글은 ~ 바랍니다." 안내문은 글 맨 위로,
+//   "#태그" 줄은 글 아래 태그 영역으로 옮긴다. --tags가 있으면 그 값을, 없으면 본문 태그 줄을 쓴다.
 // - 마지막 줄에 결과를 JSON 한 줄로 출력한다: {"id":..,"url":..,"file":..,"chars":..}
 
 import fs from 'node:fs/promises';
@@ -15,6 +16,8 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
+import { formatBody } from './lib/format.mjs';
+import { joinPost } from './lib/post-file.mjs';
 
 const { values: a } = parseArgs({
   options: {
@@ -64,20 +67,9 @@ const raw = (await fs.readFile(a.body, 'utf8')).replace(/^﻿/, '');
 const $ = cheerio.load(`<div id="__root">${raw}</div>`, null, false);
 const $root = $('#__root');
 $root.find('script, style, iframe').remove();
-// "#태그 #태그" 줄 제거(머리말 tags로 옮김). --tags가 없으면 이 줄에서 태그를 가져온다.
-$root.find('p').each((_, el) => {
-  const t = $(el).text().trim();
-  if (/^(#\S+\s*){3,}$/.test(t)) {
-    if (tagList.length === 0) tagList = splitTags(t);
-    $(el).remove();
-  }
-});
-const tags = [...new Set(tagList)];
-// 옛 티스토리 글 링크 → 새 블로그 주소 (글 번호가 같음)
-$root.find('a[href]').each((_, el) => {
-  const m = ($(el).attr('href') || '').match(/^https?:\/\/mynews65103\.tistory\.com\/(\d+)\/?$/);
-  if (m) $(el).attr('href', `/posts/${m[1]}/`);
-});
+// 가독성 정리: 문단 나누기·강조 통일·안내문/태그 분리·옛 티스토리 링크 변환 (scripts/lib/format.mjs)
+const { notice, tags: bodyTags } = formatBody($, $root);
+const tags = [...new Set(tagList.length ? tagList : bodyTags)];
 // 최상위 h1은 제목과 겹치므로 제거
 $root.children('h1').remove();
 
@@ -99,41 +91,22 @@ if (/&lt;\/?(p|h2|b|span)/.test($root.html())) problems.push('이스케이프된
 if ($root.find('h2').length < 2) problems.push(`H2가 ${$root.find('h2').length}개`);
 if (text.length < 1500) problems.push(`본문이 짧음(${text.length}자)`);
 if (tags.length < 5) problems.push(`태그가 ${tags.length}개`);
+if (!notice) problems.push('안내문(본 글은 ~ 바랍니다.) 없음');
 if (problems.length) fail(`본문 점검 실패: ${problems.join(', ')}`);
 
 // 요약(첫 문단들, 범례 인용 제외)
 const desc = $root
   .find('p')
+  .filter((_, el) => !$(el).parents('blockquote, li, td').length)
   .map((_, el) => $(el).text().replace(/\s+/g, ' ').trim())
   .get()
   .filter(Boolean)
   .join(' ');
 const description = desc.length > 150 ? desc.slice(0, 150).trim() + '…' : desc;
 
-const bodyHtml = ($root.html() || '')
-  .split('\n')
-  .map((l) => l.trim())
-  .filter(Boolean)
-  .join('\n');
-
-const y = (v) => JSON.stringify(v);
-const md = [
-  '---',
-  `title: ${y(title)}`,
-  `date: ${y(date)}`,
-  `category: ${y(a.category)}`,
-  `tags: ${y(tags)}`,
-  `description: ${y(description)}`,
-  thumbnail ? `thumbnail: ${y(thumbnail)}` : null,
-  '---',
-  '',
-  '<div class="tt-body">',
-  bodyHtml,
-  '</div>',
-  '',
-]
-  .filter((l) => l !== null)
-  .join('\n');
+const data = { title, date, category: a.category, tags, description, notice };
+if (thumbnail) data.thumbnail = thumbnail;
+const md = joinPost(data, $root.html() || '');
 
 const file = path.join(POSTS_DIR, `${id}.md`);
 if (!a['dry-run']) {
@@ -154,6 +127,7 @@ console.log(
     chars: text.length,
     h2: $root.find('h2').length,
     tags: tags.length,
+    notice: Boolean(notice),
     dryRun: a['dry-run'],
   }),
 );

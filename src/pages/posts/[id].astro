@@ -19,7 +19,7 @@ interface Props {
   older?: Post;
 }
 const { post, newer, older } = Astro.props;
-const { title, date, category, tags, description, thumbnail } = post.data;
+const { title, date, category, tags, description, thumbnail, notice } = post.data;
 const { Content } = await render(post);
 ---
 
@@ -30,19 +30,36 @@ const { Content } = await render(post);
       <h1 data-pagefind-meta="title">{title}</h1>
       <time datetime={date.toISOString()}>{formatDate(date)}</time>
     </header>
+    {
+      notice && (
+        <aside class="notice" role="note">
+          <span class="notice-icon" aria-hidden="true">!</span>
+          <p>
+            <strong>읽기 전에 확인해 주세요</strong>
+            {notice}
+          </p>
+        </aside>
+      )
+    }
     <div class="prose">
       <Content />
     </div>
-    {
-      tags.length > 0 && (
-        <ul class="tags">
+  </article>
+
+  {
+    tags.length > 0 && (
+      <section class="tag-box" aria-label="태그">
+        <h2 class="tag-head">태그</h2>
+        <ul class="tag-list">
           {tags.map((t) => (
-            <li>#{t}</li>
+            <li>
+              <a href={`/search/?q=${encodeURIComponent(t)}`}>#{t}</a>
+            </li>
           ))}
         </ul>
-      )
-    }
-  </article>
+      </section>
+    )
+  }
 
   <nav class="post-nav">
     {

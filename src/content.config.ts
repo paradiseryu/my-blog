@@ -10,6 +10,7 @@ const posts = defineCollection({
     category: z.string().default('미분류'),
     tags: z.array(z.string()).default([]),
     description: z.string().default(''),
+    notice: z.string().optional(),
     thumbnail: z.string().optional(),
     tistoryId: z.number().optional(),
     draft: z.boolean().default(false),
