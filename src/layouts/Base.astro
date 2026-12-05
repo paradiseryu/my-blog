@@ -1,5 +1,11 @@
 ---
-import { SITE_TITLE, SITE_DESCRIPTION, CATEGORY_SLUGS } from '../consts';
+import {
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  CATEGORY_SLUGS,
+  GOOGLE_SITE_VERIFICATION,
+  NAVER_SITE_VERIFICATION,
+} from '../consts';
 import '../styles/global.css';
 
 interface Props {
@@ -34,6 +40,8 @@ const nav = Object.entries(CATEGORY_SLUGS).filter(([name]) => name !== '미분�
     <meta property="og:locale" content="ko_KR" />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
+    {NAVER_SITE_VERIFICATION && <meta name="naver-site-verification" content={NAVER_SITE_VERIFICATION} />}
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
