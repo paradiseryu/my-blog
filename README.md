@@ -38,13 +38,16 @@ thumbnail: "/images/my-post/card.webp"
 | `npm run preview` | 빌드 결과 미리보기 |
 | `npm run import -- "<백업폴더>"` | 티스토리 백업을 다시 가져오기(이미 변환한 이미지는 건너뜀) |
 
-## 배포 (Cloudflare Pages)
+## 배포 (Cloudflare Workers)
 
-GitHub에 push하면 Cloudflare가 자동으로 빌드·배포합니다.
+주소: https://alldaycost.paradiseryu.workers.dev
 
-- Build command: `npm run build`
-- Build output directory: `dist`
+GitHub `main`에 push하면 Cloudflare가 자동으로 빌드·배포합니다.
+
+- 빌드: `npm run build` (= `astro build`, 검색 색인도 이때 같이 만들어짐)
+- 배포 설정: `wrangler.jsonc` (정적 파일 폴더 `dist`, 404 페이지 처리)
 - Node 버전: `.node-version` 파일(24)
+- 도메인을 연결하면 `astro.config.mjs` 의 `site` 를 새 주소로 바꾸세요.
 
 ## 이전 기록
 

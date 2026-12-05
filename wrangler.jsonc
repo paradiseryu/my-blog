@@ -1,0 +1,14 @@
+// Cloudflare Workers 배포 설정 (정적 사이트)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare 대시보드의 Worker 이름과 같아야 합니다
+  "name": "alldaycost",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // 없는 주소는 dist/404.html 을 404 상태로 보여 줌
+    "not_found_handling": "404-page",
+    // /posts/1000 → /posts/1000/ 처럼 끝 슬래시를 맞춰 줌
+    "html_handling": "auto-trailing-slash"
+  }
+}
