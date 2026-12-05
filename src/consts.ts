@@ -1,5 +1,5 @@
 // 사이트 기본 정보: 여기만 바꾸면 전체에 반영됩니다.
-export const SITE_TITLE = '내 보험에 이런게?';
+export const SITE_TITLE = '생소하지만 타먹을수 있는 보험';
 export const SITE_DESCRIPTION =
   '실손·질병·상해 보험, 내 증권에 숨어 있는 보장과 실제 청구 사례를 쉽게 풀어 드립니다.';
 export const POSTS_PER_PAGE = 20;

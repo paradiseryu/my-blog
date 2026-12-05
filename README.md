@@ -1,4 +1,4 @@
-# 내 보험에 이런게? (Astro 블로그)
+# 생소하지만 타먹을수 있는 보험 (Astro 블로그)
 
 티스토리(mynews65103)에서 옮겨 온 블로그입니다. Astro로 만들고 Cloudflare Pages에 배포합니다.
 
