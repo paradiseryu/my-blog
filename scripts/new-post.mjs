@@ -1,7 +1,7 @@
 // 새 글 추가: 본문 HTML + 카드 PNG → src/content/posts/<번호>.md + public/images/<번호>/card.webp
 //
 // 사용법:
-//   node scripts/new-post.mjs --body "<본문.html>" --card "<카드.png>" --title "제목" \
+//   node scripts/new-post.mjs --body "<본문.html>" --card "<카드.png 또는 영상 포스터>" [--reel "<reel.mp4>"] --title "제목" \
 //        --tags "태그1,태그2,..." [--category "내 보험에 이런게?"] [--date "2026-12-05T14:00:00+09:00"] [--dry-run]
 //
 // - 글 번호는 기존 숫자 번호 중 가장 큰 값 + 1 (티스토리 번호를 이어감 → 주소 /posts/<번호>/)
@@ -23,6 +23,7 @@ const { values: a } = parseArgs({
   options: {
     body: { type: 'string' },
     card: { type: 'string' },
+    reel: { type: 'string' },
     title: { type: 'string' },
     tags: { type: 'string', default: '' },
     category: { type: 'string', default: '내 보험에 이런게?' },
@@ -38,6 +39,8 @@ function fail(msg) {
 if (!a.body || !existsSync(a.body)) fail('--body 본문 HTML 파일이 없습니다');
 if (!a.title?.trim()) fail('--title 제목이 필요합니다');
 if (a.card && !existsSync(a.card)) fail(`--card 파일이 없습니다: ${a.card}`);
+if (a.reel && !existsSync(a.reel)) fail(`--reel 영상 파일이 없습니다: ${a.reel}`);
+if (a.reel && !a.card) fail('--reel을 쓰려면 --card에 포스터(첫 화면 PNG)를 함께 넘겨야 합니다');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'src', 'content', 'posts');
@@ -76,8 +79,11 @@ $root.children('h1').remove();
 let thumbnail;
 if (a.card && $root.find('img').length === 0) {
   thumbnail = `/images/${id}/card.webp`;
+  const alt = title.replace(/"/g, '&quot;');
   $root.prepend(
-    `<figure class="imageblock alignCenter"><img src="${thumbnail}" loading="lazy" decoding="async" alt="${title.replace(/"/g, '&quot;')}" width="1080" height="1920"></figure>`,
+    a.reel
+      ? `<figure class="imageblock alignCenter reel"><video src="/videos/${id}/reel.mp4" poster="${thumbnail}" autoplay muted loop playsinline controls preload="metadata" width="1080" height="1920" aria-label="${alt}"></video></figure>`
+      : `<figure class="imageblock alignCenter"><img src="${thumbnail}" loading="lazy" decoding="async" alt="${alt}" width="1080" height="1920"></figure>`,
   );
 } else {
   thumbnail = $root.find('img').first().attr('src');
@@ -113,6 +119,11 @@ if (!a['dry-run']) {
   if (a.card && thumbnail === `/images/${id}/card.webp`) {
     const outDir = path.join(ROOT, 'public', 'images', String(id));
     await fs.mkdir(outDir, { recursive: true });
+    if (a.reel) {
+      const vDir = path.join(ROOT, 'public', 'videos', String(id));
+      await fs.mkdir(vDir, { recursive: true });
+      await fs.copyFile(a.reel, path.join(vDir, 'reel.mp4'));
+    }
     await sharp(a.card).resize({ width: 1200, withoutEnlargement: true }).webp({ quality: 80 }).toFile(path.join(outDir, 'card.webp'));
   }
   await fs.writeFile(file, md, 'utf8');
@@ -124,6 +135,7 @@ console.log(
     url: `${SITE}/posts/${id}/`,
     file: path.relative(ROOT, file),
     image: thumbnail,
+    video: a.reel ? `/videos/${id}/reel.mp4` : undefined,
     chars: text.length,
     h2: $root.find('h2').length,
     tags: tags.length,
