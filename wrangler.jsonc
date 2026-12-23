@@ -4,8 +4,13 @@
   // Cloudflare 대시보드의 Worker 이름과 같아야 합니다
   "name": "alldaycost",
   "compatibility_date": "2026-12-01",
+  // /videos/* 요청을 처리하는 코드(R2 버킷 blog-videos에서 영상을 보냄)
+  "main": "./worker/index.js",
+  "r2_buckets": [{ "binding": "VIDEOS", "bucket_name": "blog-videos" }],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/videos/*"],
     // 없는 주소는 dist/404.html 을 404 상태로 보여 줌
     "not_found_handling": "404-page",
     // /posts/1000 → /posts/1000/ 처럼 끝 슬래시를 맞춰 줌
