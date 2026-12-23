@@ -7,3 +7,5 @@ dist/
 Thumbs.db
 .wrangler/
 scripts/videos-uploaded.json
+# 영상은 R2 버킷에 보관한다(node scripts/sync-videos.mjs로 올림)
+public/videos/
