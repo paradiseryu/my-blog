@@ -89,6 +89,27 @@ img {
 .nav-search {
   display: inline-flex;
 }
+@media (max-width: 860px) {
+  .header-inner {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    height: auto;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .nav {
+    width: 100%;
+    gap: 14px;
+    font-size: 0.9rem;
+    scrollbar-width: none;
+  }
+  .nav-search {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+  }
+}
 .site-footer {
   margin-top: 80px;
   padding: 32px 0 48px;

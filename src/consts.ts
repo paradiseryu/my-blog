@@ -10,7 +10,8 @@ export const NAVER_SITE_VERIFICATION = '0bfc4e2711ec2faff5026efa1112c83bef7c2d39
 
 // 카테고리 이름 → 주소(영문 슬러그). 새 카테고리를 만들면 여기에 한 줄 추가하세요.
 export const CATEGORY_SLUGS: Record<string, string> = {
-  '내 보험에 이런게?': 'insurance-tips',
+  '이런 상황에도 보험이?': 'insurance-situations', // 갈래 A: 생활습관·질병·사고
+  '어려운 보험용어??': 'insurance-terms', // 갈래 B: 보험 용어·특약·제도
   '실제 청구 사례': 'claim-cases',
   미분류: 'etc',
 };

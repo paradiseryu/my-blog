@@ -11,7 +11,7 @@
 ---
 title: "글 제목"
 date: "2026-12-05T09:00:00+09:00"
-category: "내 보험에 이런게?"
+category: "이런 상황에도 보험이?"
 description: "목록과 검색 결과에 보이는 한두 문장 요약"
 thumbnail: "/images/my-post/card.webp"
 ---

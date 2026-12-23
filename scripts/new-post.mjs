@@ -2,7 +2,7 @@
 //
 // 사용법:
 //   node scripts/new-post.mjs --body "<본문.html>" --card "<카드.png 또는 영상 포스터>" [--reel "<reel.mp4>"] --title "제목" \
-//        --tags "태그1,태그2,..." [--category "내 보험에 이런게?"] [--date "2026-12-05T14:00:00+09:00"] [--dry-run]
+//        --tags "태그1,태그2,..." [--category "이런 상황에도 보험이?" 또는 "어려운 보험용어??"; 생략하면 안내문으로 자동 판정] [--date "2026-12-05T14:00:00+09:00"] [--dry-run]
 //
 // - 글 번호는 기존 숫자 번호 중 가장 큰 값 + 1 (티스토리 번호를 이어감 → 주소 /posts/<번호>/)
 // - 본문 맨 위에 카드 이미지를 넣는다. 본문 HTML에 이미 <img>/<figure>가 있으면 넣지 않는다.
@@ -26,7 +26,7 @@ const { values: a } = parseArgs({
     reel: { type: 'string' },
     title: { type: 'string' },
     tags: { type: 'string', default: '' },
-    category: { type: 'string', default: '내 보험에 이런게?' },
+    category: { type: 'string' },
     date: { type: 'string' },
     'dry-run': { type: 'boolean', default: false },
   },
@@ -98,6 +98,11 @@ if ($root.find('h2').length < 2) problems.push(`H2가 ${$root.find('h2').length}
 if (text.length < 1500) problems.push(`본문이 짧음(${text.length}자)`);
 if (tags.length < 5) problems.push(`태그가 ${tags.length}개`);
 if (!notice) problems.push('안내문(본 글은 ~ 바랍니다.) 없음');
+// 카테고리: 갈래 A(건강 글)와 갈래 B(보험 용어 글)는 필수 안내문이 서로 다르다
+const category =
+  a.category ??
+  (/건강·보험 정보/.test(notice ?? '') ? '이런 상황에도 보험이?' : /보험 이해를 돕/.test(notice ?? '') ? '어려운 보험용어??' : undefined);
+if (!category) problems.push('카테고리 판정 불가(안내문이 갈래 A·B 문구와 다름) — --category로 지정');
 if (problems.length) fail(`본문 점검 실패: ${problems.join(', ')}`);
 
 // 요약(첫 문단들, 범례 인용 제외)
@@ -110,7 +115,7 @@ const desc = $root
   .join(' ');
 const description = desc.length > 150 ? desc.slice(0, 150).trim() + '…' : desc;
 
-const data = { title, date, category: a.category, tags, description, notice };
+const data = { title, date, category, tags, description, notice };
 if (thumbnail) data.thumbnail = thumbnail;
 const md = joinPost(data, $root.html() || '');
 
@@ -140,6 +145,7 @@ console.log(
     h2: $root.find('h2').length,
     tags: tags.length,
     notice: Boolean(notice),
+    category,
     dryRun: a['dry-run'],
   }),
 );
