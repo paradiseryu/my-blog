@@ -40,7 +40,7 @@ thumbnail: "/images/my-post/card.webp"
 
 ## 배포 (Cloudflare Workers)
 
-주소: https://alldaycost.paradiseryu.workers.dev
+주소: https://alldaycost.com (기존 주소 https://alldaycost.paradiseryu.workers.dev 도 계속 열립니다)
 
 GitHub `main`에 push하면 Cloudflare가 자동으로 빌드·배포합니다.
 

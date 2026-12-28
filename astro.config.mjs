@@ -28,7 +28,7 @@ function pagefindIndex() {
 
 export default defineConfig({
   // 배포 주소. 도메인을 연결하면 여기를 바꾸세요 (사이트맵·RSS·대표 주소에 쓰입니다)
-  site: 'https://alldaycost.paradiseryu.workers.dev',
+  site: 'https://alldaycost.com',
   integrations: [sitemap(), pagefindIndex()],
   build: { format: 'directory' },
 });
