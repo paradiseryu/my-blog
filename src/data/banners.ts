@@ -2,7 +2,9 @@
 
 /** 왼쪽: 상담 배너 (url을 ''로 두면 숨김) */
 export const CONTACT_BANNER = {
-  url: 'https://open.kakao.com/me/bo_chung_gi_',
+  // 2026-12-28 임시 숨김. 복원 시 아래 originalUrl 값을 url에 되돌리면 됨.
+  // originalUrl: 'https://open.kakao.com/me/bo_chung_gi_',
+  url: '',
   eyebrow: '카카오톡 1:1',
   title: '궁금한 점 물어보기',
   text: '보험금 청구가 막막할 때 편하게 물어보세요',
